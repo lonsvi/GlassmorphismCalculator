@@ -4,7 +4,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GlassmorphismCalculator"
-        xmlns:viewmodels="clr-namespace:GlassmorphismCalculator.ViewModels"
         mc:Ignorable="d"
         Title="Glass Calculator" Height="580" Width="380"
         WindowStyle="None"
@@ -12,13 +11,14 @@
         Background="Transparent"
         WindowStartupLocation="CenterScreen">
 
-    <!-- Подключаем ViewModel. Важно указать правильное пространство имен. -->
-    <Window.DataContext>
-        <viewmodels:CalculatorViewModel/>
-    </Window.DataContext>
+    <!-- 
+    Удалена секция <Window.DataContext>, так как ViewModel больше не используется.
+    Вся логика теперь будет управляться через обработчики событий в code-behind.
+    -->
 
     <Window.Resources>
-        <!-- ИЗМЕНЕНИЕ: Полностью переработанные стили кнопок -->
+        <!-- Стили кнопок и других элементов остаются без изменений,
+             так как они определяют только внешний вид. -->
 
         <!-- Общий стиль для "стеклянных" кнопок -->
         <Style x:Key="GlassButton" TargetType="Button">
@@ -134,7 +134,7 @@
         </Style>
     </Window.Resources>
 
-    <!-- Основной контейнер. ИЗМЕНЕНИЕ: Фон заменен на сплошной серый цвет -->
+    <!-- Основной контейнер. Обработчик MouseDown для перетаскивания окна. -->
     <Border CornerRadius="25" MouseDown="Border_MouseDown" Background="#FF333333">
         <Border CornerRadius="25" BorderThickness="1.5">
             <Border.BorderBrush>
@@ -147,13 +147,10 @@
                 <DropShadowEffect ShadowDepth="0" Color="#22000000" Opacity="0.3" BlurRadius="30"/>
             </Border.Effect>
 
-            <!-- Родительская сетка для размещения калькулятора и кнопки выхода -->
             <Grid>
-                <!-- Сетка для дисплея и кнопок -->
                 <Grid Margin="10,30,10,10">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="2*"/>
-                        <!-- Дисплей -->
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="*"/>
@@ -167,16 +164,17 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Дисплей теперь внутри StackPanel для отображения истории -->
+                    <!-- Дисплей. Привязки {Binding} заменены на имена (x:Name),
+                         чтобы к ним можно было обращаться из файла code-behind. -->
                     <StackPanel Grid.Row="0" Grid.ColumnSpan="4" VerticalAlignment="Bottom" Margin="0,0,20,5" Orientation="Vertical">
                         <!-- Дисплей для истории -->
-                        <TextBlock Text="{Binding PreviousCalculationText}" 
+                        <TextBlock x:Name="HistoryTextBlock" 
                                    Foreground="#FFAAAAAA" 
                                    FontSize="20" 
                                    TextAlignment="Right" 
                                    Margin="0,0,0,5"/>
                         <!-- Основной дисплей -->
-                        <TextBlock Text="{Binding DisplayText}"
+                        <TextBlock x:Name="DisplayTextBlock"
                                    Foreground="White"
                                    FontSize="64"
                                    FontWeight="Light"
@@ -184,26 +182,30 @@
                                    TextWrapping="Wrap"/>
                     </StackPanel>
 
-                    <!-- Кнопки калькулятора (остаются без изменений) -->
-                    <Button Grid.Row="1" Grid.Column="0" Content="C" Style="{StaticResource GlassButton}" Command="{Binding ClearCommand}"/>
-                    <Button Grid.Row="1" Grid.Column="1" Content="⌫" Style="{StaticResource GlassButton}" Command="{Binding BackspaceCommand}"/>
-                    <Button Grid.Row="1" Grid.Column="2" Content="%" Style="{StaticResource OperatorButton}" Command="{Binding OperatorCommand}" CommandParameter="/100*"/>
-                    <Button Grid.Row="1" Grid.Column="3" Content="/" Style="{StaticResource OperatorButton}" Command="{Binding OperatorCommand}" CommandParameter="/"/>
-                    <Button Grid.Row="2" Grid.Column="0" Content="7" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="7"/>
-                    <Button Grid.Row="2" Grid.Column="1" Content="8" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="8"/>
-                    <Button Grid.Row="2" Grid.Column="2" Content="9" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="9"/>
-                    <Button Grid.Row="2" Grid.Column="3" Content="*" Style="{StaticResource OperatorButton}" Command="{Binding OperatorCommand}" CommandParameter="*"/>
-                    <Button Grid.Row="3" Grid.Column="0" Content="4" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="4"/>
-                    <Button Grid.Row="3" Grid.Column="1" Content="5" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="5"/>
-                    <Button Grid.Row="3" Grid.Column="2" Content="6" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="6"/>
-                    <Button Grid.Row="3" Grid.Column="3" Content="-" Style="{StaticResource OperatorButton}" Command="{Binding OperatorCommand}" CommandParameter="-"/>
-                    <Button Grid.Row="4" Grid.Column="0" Content="1" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="1"/>
-                    <Button Grid.Row="4" Grid.Column="1" Content="2" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="2"/>
-                    <Button Grid.Row="4" Grid.Column="2" Content="3" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="3"/>
-                    <Button Grid.Row="4" Grid.Column="3" Content="+" Style="{StaticResource OperatorButton}" Command="{Binding OperatorCommand}" CommandParameter="+"/>
-                    <Button Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Content="0" Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="0"/>
-                    <Button Grid.Row="5" Grid.Column="2" Content="." Style="{StaticResource GlassButton}" Command="{Binding AppendCharacterCommand}" CommandParameter="."/>
-                    <Button Grid.Row="5" Grid.Column="3" Content="=" Style="{StaticResource OperatorButton}" Command="{Binding CalculateCommand}"/>
+                    <!-- Кнопки калькулятора. Привязки Command заменены на обработчики событий Click. -->
+                    <Button Grid.Row="1" Grid.Column="0" Content="C" Style="{StaticResource GlassButton}" Click="ClearButton_Click"/>
+                    <Button Grid.Row="1" Grid.Column="1" Content="⌫" Style="{StaticResource GlassButton}" Click="BackspaceButton_Click"/>
+                    <Button Grid.Row="1" Grid.Column="2" Content="%" Style="{StaticResource OperatorButton}" Click="PercentButton_Click"/>
+                    <Button Grid.Row="1" Grid.Column="3" Content="/" Style="{StaticResource OperatorButton}" Click="OperatorButton_Click"/>
+
+                    <Button Grid.Row="2" Grid.Column="0" Content="7" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="2" Grid.Column="1" Content="8" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="2" Grid.Column="2" Content="9" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="2" Grid.Column="3" Content="*" Style="{StaticResource OperatorButton}" Click="OperatorButton_Click"/>
+
+                    <Button Grid.Row="3" Grid.Column="0" Content="4" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="3" Grid.Column="1" Content="5" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="3" Grid.Column="2" Content="6" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="3" Grid.Column="3" Content="-" Style="{StaticResource OperatorButton}" Click="OperatorButton_Click"/>
+
+                    <Button Grid.Row="4" Grid.Column="0" Content="1" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="4" Grid.Column="1" Content="2" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="4" Grid.Column="2" Content="3" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="4" Grid.Column="3" Content="+" Style="{StaticResource OperatorButton}" Click="OperatorButton_Click"/>
+
+                    <Button Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Content="0" Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="5" Grid.Column="2" Content="." Style="{StaticResource GlassButton}" Click="NumberButton_Click"/>
+                    <Button Grid.Row="5" Grid.Column="3" Content="=" Style="{StaticResource OperatorButton}" Click="CalculateButton_Click"/>
                 </Grid>
 
                 <!-- Кнопка выхода -->
@@ -212,10 +214,9 @@
                         VerticalAlignment="Top" 
                         Margin="0,10,15,0"
                         Width="30" Height="30"
-                        Command="{Binding ExitCommand}"
-                        Style="{StaticResource ExitButton}"/>
+                        Style="{StaticResource ExitButton}"
+                        Click="ExitButton_Click"/>
             </Grid>
         </Border>
     </Border>
 </Window>
-
